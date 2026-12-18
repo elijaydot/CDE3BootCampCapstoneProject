@@ -23,3 +23,12 @@ def source_client():
         region_name=os.environ["AWS_REGION"],
     )
     return session.client("s3")
+
+
+
+
+def sheets_client():
+    """Google Sheets client that logs in as the read-only service account."""
+    import gspread
+
+    return gspread.service_account(filename=os.environ["GOOGLE_SA_FILE"])
