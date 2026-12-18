@@ -6,3 +6,4 @@
 *.tfstate*
 .terraform/
 __pycache__/
+secrets/
