@@ -12,3 +12,14 @@ def lake_client():
     profile = os.getenv("AWS_PLATFORM_PROFILE") or None
     session = boto3.Session(profile_name=profile, region_name=os.environ["AWS_REGION"])
     return session.client("s3")
+
+
+
+def source_client():
+    """S3 client for the CDE SOURCE bucket (read-only keys from the CDE account)."""
+    session = boto3.Session(
+        aws_access_key_id=os.environ["AWS_SOURCE_ACCESS_KEY_ID"],
+        aws_secret_access_key=os.environ["AWS_SOURCE_SECRET_ACCESS_KEY"],
+        region_name=os.environ["AWS_REGION"],
+    )
+    return session.client("s3")
