@@ -3,3 +3,5 @@ boto3
 python-dotenv
 pyarrow
 gspread
+dbt-core==1.11.17
+dbt-redshift==1.11.2

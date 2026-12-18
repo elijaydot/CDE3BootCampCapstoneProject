@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw_data
+    tables:
+      - name: couriers
+      - name: users
+      - name: restaurants
+      - name: orders
+      - name: payments
+      - name: order_items
+      - name: app_events
+      - name: driver_gps_pings
+      - name: restaurant_commission_contracts
+      - name: marketing_campaigns_promos
+      - name: courier_shifts_incentives
+      - name: support_refunds_disputes

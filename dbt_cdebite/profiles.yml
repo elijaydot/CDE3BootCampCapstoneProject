@@ -1,0 +1,13 @@
+cdebite:
+  target: dev
+  outputs:
+    dev:
+      type: redshift
+      host: "{{ env_var('DBT_REDSHIFT_HOST') }}"
+      user: "{{ env_var('DBT_REDSHIFT_USER') }}"
+      password: "{{ env_var('DBT_REDSHIFT_PASSWORD') }}"
+      port: 5439
+      dbname: cdebite
+      schema: staging
+      threads: 4
+      connect_timeout: 30
