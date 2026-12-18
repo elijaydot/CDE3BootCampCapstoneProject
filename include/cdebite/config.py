@@ -25,10 +25,35 @@ def source_client():
     return session.client("s3")
 
 
-
-
 def sheets_client():
     """Google Sheets client that logs in as the read-only service account."""
     import gspread
 
     return gspread.service_account(filename=os.environ["GOOGLE_SA_FILE"])
+
+
+def platform_session():
+    profile = os.getenv("AWS_PLATFORM_PROFILE") or None
+    return boto3.Session(profile_name=profile, region_name=os.environ["AWS_REGION"])
+
+
+def redshift_connection():
+    """Open a Redshift connection. The admin password is read from AWS Secrets
+    Manager at run time, so it never sits in a file."""
+    import json
+
+    import psycopg2
+
+    secret = platform_session().client("secretsmanager").get_secret_value(
+        SecretId=os.environ["REDSHIFT_SECRET_ARN"]
+    )
+    creds = json.loads(secret["SecretString"])
+    return psycopg2.connect(
+        host=os.environ["REDSHIFT_HOST"],
+        port=5439,
+        dbname="cdebite",
+        user=creds["username"],
+        password=creds["password"],
+        sslmode="require",
+        connect_timeout=30,
+    )
