@@ -30,3 +30,13 @@
         from {{ relation }} as r
     ) as deduped
 {%- endmacro %}
+
+{# UTC timestamp -> Lisbon local timestamp (the business operates in Portugal) #}
+{% macro to_lisbon(col) -%}
+    (({{ col }} at time zone 'UTC') at time zone 'Europe/Lisbon')
+{%- endmacro %}
+
+{# ASSUMPTION: peak hours are 12:00-13:59 and 19:00-21:59 Lisbon time #}
+{% macro is_peak_hour(col) -%}
+    (extract(hour from {{ to_lisbon(col) }}) in (12, 13, 19, 20, 21))
+{%- endmacro %}

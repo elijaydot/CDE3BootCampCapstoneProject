@@ -17,7 +17,7 @@ models:
       +materialized: view
     intermediate:
       +schema: intermediate
-      +materialized: view
+      +materialized: table
     core:
       +schema: core
       +materialized: table

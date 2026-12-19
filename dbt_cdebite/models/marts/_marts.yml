@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: mart_order_profitability
+    description: "Per-order margin build-up (commission + delivery fee - discount - refunds - courier cost)."
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+  - name: mart_delivery_performance
+    description: "Late / cancelled orders by day, city, cuisine and peak hour, with the stage that caused the delay."
+    columns:
+      - name: orders_placed
+        data_tests: [not_null]
+  - name: mart_promo_performance
+    description: "Promo code effectiveness: repeat customers vs one-time discount hunters, discount cost, margin."
+    columns:
+      - name: promo_code
+        data_tests: [unique, not_null]
+  - name: mart_funnel_daily
+    description: "App-to-order funnel by day, device, app version and city."
+    columns:
+      - name: sessions_app_opened
+        data_tests: [not_null]

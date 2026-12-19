@@ -10,4 +10,4 @@ cdebite:
       dbname: cdebite
       schema: staging
       threads: 4
-      connect_timeout: 30
+      connect_timeout: 1800
