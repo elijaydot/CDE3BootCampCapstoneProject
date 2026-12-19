@@ -10,6 +10,12 @@ seed-paths: ["seeds"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 
+# Business-rule knobs (ASSUMPTIONS - change here, rebuild, and every model follows)
+vars:
+  late_threshold_min: 60          # delivered later than this many minutes after ordering = late
+  benchmark_dispatch_wait_min: 5  # typical wait between order and kitchen start
+  benchmark_transit_min: 25       # typical courier transit time
+
 models:
   cdebite:
     staging:

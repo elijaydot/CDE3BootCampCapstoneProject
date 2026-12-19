@@ -2,6 +2,8 @@
 select
     s.shift_id,
     s.courier_id,
+    s.city,
+    s.shift_start_utc::date                                                          as shift_date,
     s.shift_start_utc,
     s.shift_end_utc,
     datediff(minute, s.shift_start_utc, s.shift_end_utc) / 60.0                      as shift_hours,

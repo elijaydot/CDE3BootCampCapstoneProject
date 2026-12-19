@@ -2,14 +2,16 @@
 --   dispatch wait  (placed    -> preparing)
 --   preparation    (preparing -> picked up)
 --   transit        (picked up -> delivered)
--- ASSUMPTION: an order is LATE when placed->delivered exceeds the restaurant's
--- average prep time + 30 minutes.
+-- ASSUMPTION (see dbt_project.yml vars): an order is LATE when it is delivered
+-- more than `late_threshold_min` minutes after it was placed.
+-- For late orders the "primary delay driver" is the stage that overshot its own
+-- benchmark by the most (dispatch: fixed benchmark, preparation: the restaurant's
+-- average prep time, transit: fixed benchmark).
 with timings as (
     select
         o.order_id,
         o.order_status,
         r.avg_prep_time_mins,
-        r.avg_prep_time_mins + 30                                   as late_threshold_min,
         datediff(minute, o.placed_at,    o.preparing_at)            as wait_to_prepare_min,
         datediff(minute, o.preparing_at, o.picked_up_at)            as prep_min,
         datediff(minute, o.picked_up_at, o.delivered_at)            as transit_min,
@@ -23,7 +25,11 @@ with timings as (
 flagged as (
     select
         *,
-        coalesce(total_delivery_min > late_threshold_min, false)    as is_late
+        {{ var('late_threshold_min') }}                             as late_threshold_min,
+        coalesce(total_delivery_min > {{ var('late_threshold_min') }}, false) as is_late,
+        wait_to_prepare_min - {{ var('benchmark_dispatch_wait_min') }}  as wait_excess,
+        prep_min            - avg_prep_time_mins                        as prep_excess,
+        transit_min         - {{ var('benchmark_transit_min') }}        as transit_excess
     from timings
 )
 select
@@ -41,10 +47,9 @@ select
              when picked_up_at is null then 'during_preparation'
              else 'after_pickup' end
     end                                                             as cancel_stage,
-    -- for late orders: which stage took the longest?
     case when is_late then
-        case when prep_min >= wait_to_prepare_min and prep_min >= transit_min then 'restaurant_preparation'
-             when transit_min >= wait_to_prepare_min                           then 'courier_transit'
+        case when prep_excess >= wait_excess and prep_excess >= transit_excess then 'restaurant_preparation'
+             when transit_excess >= wait_excess                                 then 'courier_transit'
              else 'dispatch_wait' end
     end                                                             as primary_delay_driver
 from flagged

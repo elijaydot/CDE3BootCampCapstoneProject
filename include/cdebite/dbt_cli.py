@@ -14,6 +14,14 @@ from cdebite.config import platform_session
 DBT_DIR = Path(__file__).resolve().parents[2] / "dbt_cdebite"
 
 
+def _dbt_binary() -> str:
+    """Use the dbt installed next to the running Python (works in a venv on
+    Windows, Linux and inside the Docker image); fall back to PATH."""
+    exe = "dbt.exe" if os.name == "nt" else "dbt"
+    candidate = Path(sys.executable).parent / exe
+    return str(candidate) if candidate.exists() else (shutil.which("dbt") or "dbt")
+
+
 def main():
     sm = platform_session().client("secretsmanager")
     secret = json.loads(
@@ -25,7 +33,7 @@ def main():
         DBT_REDSHIFT_USER=secret["username"],
         DBT_REDSHIFT_PASSWORD=secret["password"],
     )
-    cmd = [shutil.which("dbt") or "dbt", *sys.argv[1:]]
+    cmd = [_dbt_binary(), *sys.argv[1:]]
     sys.exit(subprocess.call(cmd, cwd=DBT_DIR, env=env))
 
 

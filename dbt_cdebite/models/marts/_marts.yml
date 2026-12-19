@@ -21,3 +21,28 @@ models:
     columns:
       - name: sessions_app_opened
         data_tests: [not_null]
+  - name: mart_pipeline_reconciliation
+    description: "Row counts raw -> staging -> core for every entity; proves nothing is lost."
+    columns:
+      - name: entity
+        data_tests: [unique, not_null]
+      - name: core_matches_staging
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [true]
+                quote: false
+  - name: dq_order_issues
+    description: "Quarantine view: one row per business-rule violation per order."
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: issue_type
+        data_tests: [not_null]
+  - name: mart_labour_economics
+    description: "Courier capacity vs demand by day and city: paid hours, empty shifts, idle pay, orders per paid hour, margin after all shift pay."
+    columns:
+      - name: date_day
+        data_tests: [not_null]
+      - name: city
+        data_tests: [not_null]
