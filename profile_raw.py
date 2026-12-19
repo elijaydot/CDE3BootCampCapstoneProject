@@ -2,7 +2,7 @@ from cdebite.config import redshift_connection
 from cdebite.load_redshift import ENTITIES
 
 META = {"_source", "_source_object", "_batch_id", "_loaded_at"}
-MASKED = {"full_name", "email", "phone_number", "street_address"}   # personal data: never printed
+MASKED = {"full_name", "email", "phone_number", "street_address"}  # personal data: never printed
 SKIP_DISTINCT = {"event_properties"}
 MAX_VALUES = 12
 
@@ -17,8 +17,7 @@ for table in ENTITIES:
     cols = [r[0] for r in cur.fetchall() if r[0] not in META]
 
     aggs = ", ".join(
-        f'count(distinct "{c}"), count("{c}")' if c not in SKIP_DISTINCT
-        else f'0, count("{c}")'
+        f'count(distinct "{c}"), count("{c}")' if c not in SKIP_DISTINCT else f'0, count("{c}")'
         for c in cols
     )
     cur.execute(f'select count(*), {aggs} from raw_data."{table}"')
@@ -26,13 +25,9 @@ for table in ENTITIES:
     total = row[0]
     print(f"\n=== {table} ({total} rows)")
 
-    cur.execute(
-        'select ' + ", ".join(f'"{c}"' for c in cols) + f' from raw_data."{table}" limit 2'
-    )
+    cur.execute("select " + ", ".join(f'"{c}"' for c in cols) + f' from raw_data."{table}" limit 2')
     for i, r in enumerate(cur.fetchall(), 1):
-        pairs = [
-            f"{c}={'<masked>' if c in MASKED else str(v)[:60]}" for c, v in zip(cols, r)
-        ]
+        pairs = [f"{c}={'<masked>' if c in MASKED else str(v)[:60]}" for c, v in zip(cols, r)]
         print(f"  sample{i}: " + " | ".join(pairs))
 
     for idx, c in enumerate(cols):

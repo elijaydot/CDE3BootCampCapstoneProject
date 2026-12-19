@@ -1,0 +1,11 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".venv", "logs", "secrets", "infra", "dbt_cdebite/target", "dbt_cdebite/dbt_packages"]
+
+[tool.ruff.lint]
+# E/W = pycodestyle, F = pyflakes (unused imports/variables, undefined names),
+# I = import sorting, B = common bug patterns
+select = ["E", "W", "F", "I", "B"]
+# long lines inside SQL strings cannot be wrapped by the formatter
+ignore = ["E501"]

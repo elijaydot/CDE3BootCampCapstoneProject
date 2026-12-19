@@ -2,9 +2,8 @@ import io
 import os
 
 import pyarrow.parquet as pq
-from dotenv import load_dotenv
-
 from cdebite.config import lake_client
+from dotenv import load_dotenv
 
 load_dotenv()
 s3 = lake_client()

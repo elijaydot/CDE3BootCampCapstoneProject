@@ -3,6 +3,7 @@
 Posts to Slack when SLACK_WEBHOOK_URL is set. Without it the message is only
 written to the task log, so the pipeline never breaks because of an alert.
 """
+
 import os
 
 import requests
@@ -30,4 +31,6 @@ def notify_failure(context) -> None:
 
 def notify_success(context) -> None:
     dag_run = context["dag_run"]
-    _post(f":white_check_mark: CDEBite pipeline succeeded | dag={dag_run.dag_id} | run={dag_run.run_id}")
+    _post(
+        f":white_check_mark: CDEBite pipeline succeeded | dag={dag_run.dag_id} | run={dag_run.run_id}"
+    )

@@ -14,7 +14,6 @@ def lake_client():
     return session.client("s3")
 
 
-
 def source_client():
     """S3 client for the CDE SOURCE bucket (read-only keys from the CDE account)."""
     session = boto3.Session(
@@ -44,8 +43,10 @@ def redshift_connection():
 
     import psycopg2
 
-    secret = platform_session().client("secretsmanager").get_secret_value(
-        SecretId=os.environ["REDSHIFT_SECRET_ARN"]
+    secret = (
+        platform_session()
+        .client("secretsmanager")
+        .get_secret_value(SecretId=os.environ["REDSHIFT_SECRET_ARN"])
     )
     creds = json.loads(secret["SecretString"])
     return psycopg2.connect(

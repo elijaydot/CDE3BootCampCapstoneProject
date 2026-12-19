@@ -61,7 +61,11 @@ def extract_entity(entity):
 
         dest = f"raw/s3/{entity}/year={year}/month={month}/day={day}/{entity}.parquet"
         rows_written += write_raw(
-            lake, lake_bucket, dest, columns, rows,
+            lake,
+            lake_bucket,
+            dest,
+            columns,
+            rows,
             source="s3",
             source_object=key,
             batch_id=f"s3.{entity}:{year}-{month}-{day}",

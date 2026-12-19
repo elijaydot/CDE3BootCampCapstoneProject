@@ -19,7 +19,7 @@ for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=p
     for obj in page.get("Contents", []):
         key = obj["Key"]
         if key.endswith(".parquet"):
-            entities.setdefault(key[len(prefix):].split("/")[0], []).append(key)
+            entities.setdefault(key[len(prefix) :].split("/")[0], []).append(key)
 
 for entity, keys in sorted(entities.items()):
     keys.sort()

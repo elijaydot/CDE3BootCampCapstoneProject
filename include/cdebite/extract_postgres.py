@@ -64,7 +64,11 @@ def extract(table, load_date, start=None, end=None):
     bucket = os.environ["LAKE_BUCKET"]
     key = f"raw/postgres/{table}/load_date={load_date}/{table}.parquet"
     count = write_raw(
-        lake_client(), bucket, key, columns, rows,
+        lake_client(),
+        bucket,
+        key,
+        columns,
+        rows,
         source="postgres",
         source_object=f"{SCHEMA}.{table}",
         batch_id=f"postgres.{table}:{load_date}",

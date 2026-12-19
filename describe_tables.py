@@ -16,12 +16,13 @@ conn = psycopg2.connect(
 )
 cur = conn.cursor()
 cur.execute(
-    "select table_name from information_schema.tables "
-    "where table_schema = %s order by 1",
+    "select table_name from information_schema.tables where table_schema = %s order by 1",
     (SCHEMA,),
 )
 for (table,) in cur.fetchall():
-    cur.execute(sql.SQL("select count(*) from {}.{}").format(sql.Identifier(SCHEMA), sql.Identifier(table)))
+    cur.execute(
+        sql.SQL("select count(*) from {}.{}").format(sql.Identifier(SCHEMA), sql.Identifier(table))
+    )
     print(f"\n{table}: {cur.fetchone()[0]} rows")
     cur.execute(
         "select column_name, data_type from information_schema.columns "

@@ -1,6 +1,5 @@
-from dotenv import load_dotenv
-
 from cdebite.config import redshift_connection
+from dotenv import load_dotenv
 
 load_dotenv()
 SCHEMAS = ["raw_data", "staging", "intermediate", "core", "marts"]

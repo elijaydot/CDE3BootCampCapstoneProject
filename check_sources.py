@@ -25,7 +25,9 @@ def check_postgres():
         "where table_schema = 'cde_capstone_project' order by 1"
     )
     for (table,) in cur.fetchall():
-        cur.execute(sql.SQL("select count(*) from cde_capstone_project.{}").format(sql.Identifier(table)))
+        cur.execute(
+            sql.SQL("select count(*) from cde_capstone_project.{}").format(sql.Identifier(table))
+        )
         print(f"{table}: {cur.fetchone()[0]} rows")
     conn.close()
 

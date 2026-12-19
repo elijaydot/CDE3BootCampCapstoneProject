@@ -16,18 +16,42 @@ load_dotenv()
 SHEETS = {
     "restaurant_commission_contracts": (
         "SHEET_CONTRACTS_ID",
-        ["contract_id", "restaurant_id", "restaurant_name", "commission_pct",
-         "onboarding_fee", "effective_from", "effective_to"],
+        [
+            "contract_id",
+            "restaurant_id",
+            "restaurant_name",
+            "commission_pct",
+            "onboarding_fee",
+            "effective_from",
+            "effective_to",
+        ],
     ),
     "marketing_campaigns_promos": (
         "SHEET_PROMOS_ID",
-        ["campaign_promo_id", "campaign_name", "promo_code", "discount_type",
-         "discount_value", "min_order_subtotal", "start_date", "end_date", "target_city"],
+        [
+            "campaign_promo_id",
+            "campaign_name",
+            "promo_code",
+            "discount_type",
+            "discount_value",
+            "min_order_subtotal",
+            "start_date",
+            "end_date",
+            "target_city",
+        ],
     ),
     "courier_shifts_incentives": (
         "SHEET_SHIFTS_ID",
-        ["shift_id", "courier_id", "city", "vehicle_type", "shift_start_ts",
-         "shift_end_ts", "base_hourly_rate", "peak_bonus_per_order"],
+        [
+            "shift_id",
+            "courier_id",
+            "city",
+            "vehicle_type",
+            "shift_start_ts",
+            "shift_end_ts",
+            "base_hourly_rate",
+            "peak_bonus_per_order",
+        ],
     ),
     "support_refunds_disputes": (
         "SHEET_REFUNDS_ID",
@@ -69,7 +93,11 @@ def extract_sheets(names, load_date):
 
         key = f"raw/sheets/{name}/load_date={load_date}/{name}.parquet"
         count = write_raw(
-            lake, bucket, key, header, data,
+            lake,
+            bucket,
+            key,
+            header,
+            data,
             source="google_sheets",
             source_object=name,
             batch_id=f"sheets.{name}:{load_date}",
@@ -77,8 +105,11 @@ def extract_sheets(names, load_date):
         manifest[name] = fingerprint
         print(f"{name}: wrote {count} rows to s3://{bucket}/{key}")
 
-    lake.put_object(Bucket=bucket, Key=MANIFEST_KEY,
-                    Body=json.dumps(manifest, indent=2, sort_keys=True).encode())
+    lake.put_object(
+        Bucket=bucket,
+        Key=MANIFEST_KEY,
+        Body=json.dumps(manifest, indent=2, sort_keys=True).encode(),
+    )
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@ Usage (from the project root, with PYTHONPATH=include):
     python -m cdebite.load_redshift load [entity ...]
     python -m cdebite.load_redshift verify
 """
+
 import io
 import os
 import sys
@@ -44,15 +45,14 @@ EXPECTED = {
     "support_refunds_disputes": 662,
 }
 
-DEFAULT_LEN = 1024          # bytes per text column
-WIDE = {"event_properties": 65535}   # JSON text needs the maximum
+DEFAULT_LEN = 1024  # bytes per text column
+WIDE = {"event_properties": 65535}  # JSON text needs the maximum
 
 
 def lake_columns(s3, bucket, prefix):
     """Column names of the first Parquet file under a lake folder."""
     resp = s3.list_objects_v2(Bucket=bucket, Prefix=prefix)
-    keys = sorted(o["Key"] for o in resp.get("Contents", [])
-                  if o["Key"].endswith(".parquet"))
+    keys = sorted(o["Key"] for o in resp.get("Contents", []) if o["Key"].endswith(".parquet"))
     if not keys:
         raise SystemExit(f"No parquet files under s3://{bucket}/{prefix}")
     body = s3.get_object(Bucket=bucket, Key=keys[0])["Body"].read()
@@ -68,12 +68,8 @@ def create_tables():
         with conn.cursor() as cur:
             for table, prefix in ENTITIES.items():
                 cols = lake_columns(s3, bucket, prefix)
-                col_sql = ", ".join(
-                    f'"{c}" VARCHAR({WIDE.get(c, DEFAULT_LEN)})' for c in cols
-                )
-                cur.execute(
-                    f'CREATE TABLE IF NOT EXISTS raw_data."{table}" ({col_sql})'
-                )
+                col_sql = ", ".join(f'"{c}" VARCHAR({WIDE.get(c, DEFAULT_LEN)})' for c in cols)
+                cur.execute(f'CREATE TABLE IF NOT EXISTS raw_data."{table}" ({col_sql})')
                 print(f"{table}: {len(cols)} columns")
         conn.commit()
     except Exception:

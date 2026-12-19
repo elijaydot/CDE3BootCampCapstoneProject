@@ -11,16 +11,17 @@ Best practices built in
   * Retries     : 3 retries with exponential back-off on every task.
   * Alerting    : failures (and the final success) go to Slack, if configured.
 """
+
 from __future__ import annotations
 
 from datetime import timedelta
+from itertools import pairwise
 
 import pendulum
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.sdk import DAG, Param, TaskGroup
 from airflow.timetables.interval import CronDataIntervalTimetable
-
 from cdebite.alerts import notify_failure, notify_success
 
 PY = "/home/airflow/pipeline_venv/bin/python"
@@ -106,6 +107,6 @@ with DAG(
     )
 
     start >> extract >> load_raw >> dbt_tasks[0]
-    for upstream, downstream in zip(dbt_tasks, dbt_tasks[1:]):
+    for upstream, downstream in pairwise(dbt_tasks):
         upstream >> downstream
     dbt_tasks[-1] >> quality_checks >> end

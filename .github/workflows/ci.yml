@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lint-python:
+    name: Lint Python (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - name: Lint
+        run: ruff check .
+      - name: Formatting
+        run: ruff format --check .
+
+  validate-dbt:
+    name: Compile dbt project
+    runs-on: ubuntu-latest
+    env:
+      # dummy values: compiling needs no warehouse, only valid models and refs
+      DBT_REDSHIFT_HOST: localhost
+      DBT_REDSHIFT_USER: ci
+      DBT_REDSHIFT_PASSWORD: ci
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install dbt-core==1.11.17 dbt-redshift==1.11.2
+      - name: dbt compile
+        working-directory: dbt_cdebite
+        run: dbt --no-populate-cache compile
+
+  terraform-format:
+    name: Terraform format check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive infra
+
+  docker-build:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
