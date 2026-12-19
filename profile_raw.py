@@ -27,7 +27,10 @@ for table in ENTITIES:
 
     cur.execute("select " + ", ".join(f'"{c}"' for c in cols) + f' from raw_data."{table}" limit 2')
     for i, r in enumerate(cur.fetchall(), 1):
-        pairs = [f"{c}={'<masked>' if c in MASKED else str(v)[:60]}" for c, v in zip(cols, r, strict=True)]
+        pairs = [
+            f"{c}={'<masked>' if c in MASKED else str(v)[:60]}"
+            for c, v in zip(cols, r, strict=True)
+        ]
         print(f"  sample{i}: " + " | ".join(pairs))
 
     for idx, c in enumerate(cols):
