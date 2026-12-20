@@ -11,3 +11,4 @@ dbt_cdebite/target/
 dbt_cdebite/dbt_packages/
 dbt_cdebite/logs/
 logs/
+final_check.ps1
