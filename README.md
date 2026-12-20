@@ -74,9 +74,9 @@ A fifth mart, `mart_pipeline_reconciliation`, proves that no rows were lost betw
 
 [![CDEBite architecture overview](docs/architecture/cdebite_architecture.png)](docs/architecture/cdebite_architecture.png)
 
-*Click the image to open it at full resolution (4980 x 3300 px). The small badges (P1 to P8) show the build phase in which each part was created.*
+*Click the image to open it at full resolution (4980 x 3300 px).*
 
-**Interactive version:** [`docs/architecture/cdebite_blueprint.html`](docs/architecture/cdebite_blueprint.html) is the clickable blueprint built at the start of the project. Download it (or clone the repo) and open it in a browser; click any box to see what it does, why it exists and how it is built. It is the *design-time* blueprint, so a few details were simplified during the build: dbt runs as one `BashOperator` per layer instead of Cosmos, the star schema uses the names in section 7 (`dim_users`, `fct_orders`, ...), and the checks use singular tests and the reconciliation mart instead of dbt unit tests and source freshness. Sections 6 to 10 of this README describe the system **as built**.
+**Interactive version:** [`docs/architecture/cdebite_blueprint.html`](docs/architecture/cdebite_blueprint.html) is a clickable, as-built architecture explorer. Download it (or clone the repo) and open it in a browser; GitHub shows HTML files as source, so it will not render on the repository page. It has seven views: overview, ingestion, dbt modelling, data model, Airflow DAG, platform and delivery, and findings. Click any block to see what it is, why it exists, how it is built, its limits and the proof that it works.
 
 ### 2.2 Detailed flow (as built)
 
@@ -200,7 +200,8 @@ CDE3BootCampCapstoneProject/
 │   ├── ci.yml                   <- lint, compile, format-check, docker build
 │   └── cd.yml                   <- build and push image to Docker Hub
 │
-└── *.py (root)                  <- small helper scripts: check_sources, verify_lake,
+└── scripts/
+    *.py                        <- small helper scripts: check_sources, verify_lake,
                                     check_warehouse, check_marts, profile_raw, ...
 ```
 
@@ -448,7 +449,7 @@ Two small stacks. Splitting them avoids the chicken-and-egg problem of storing s
 
 The pipeline user can do only three things: list the lake bucket, read/write objects in it, and read one secret. Its access key is created by hand in the console so the **secret never appears in Terraform state**.
 
-> **Which user am I?** `python check_warehouse.py` prints the *Redshift database* user (`cdebite_admin`), which is always the warehouse admin login and is unrelated to AWS users. To see the AWS identity in use, run `aws sts get-caller-identity --profile cdebite-pipeline`.
+> **Which user am I?** `python scripts/check_warehouse.py` prints the *Redshift database* user (`cdebite_admin`), which is always the warehouse admin login and is unrelated to AWS users. To see the AWS identity in use, run `aws sts get-caller-identity --profile cdebite-pipeline`.
 
 ---
 
@@ -591,8 +592,8 @@ Fill in the values. **Never share or commit this file.**
 ### 14.7 Check that the sources are reachable
 
 ```powershell
-python check_sources.py
-python check_sheets.py
+python scripts/check_sources.py
+python scripts/check_sheets.py
 ```
 
 You should see a success message for Postgres, S3 and each sheet.
@@ -609,15 +610,15 @@ foreach ($t in "users","restaurants","couriers","orders","order_items","payments
 
 python -m cdebite.extract_s3
 python -m cdebite.extract_sheets
-python verify_lake.py
+python scripts/verify_lake.py
 ```
 
-`verify_lake.py` lists what landed in S3 and the row counts per entity.
+`scripts/verify_lake.py` lists what landed in S3 and the row counts per entity.
 
 ### 14.9 Load into Redshift
 
 ```powershell
-python check_warehouse.py                 # connection test
+python scripts/check_warehouse.py                 # connection test
 python -m cdebite.load_redshift create    # create schemas and raw tables
 python -m cdebite.load_redshift load      # COPY from the lake
 python -m cdebite.load_redshift verify    # compare to expected counts
@@ -631,7 +632,7 @@ Expected: **12 tables, all OK** (counts as in section 5). Run `load` a second ti
 python -m cdebite.dbt_cli debug          # all checks must pass
 python -m cdebite.dbt_cli build          # build + test every layer
 python -m cdebite.dbt_cli test --select test_type:singular
-python check_marts.py                    # prints headline numbers from each mart
+python scripts/check_marts.py                    # prints headline numbers from each mart
 ```
 
 Expected: **all models and tests pass**. `dbt_cli` fetches the warehouse password from Secrets Manager for you; you never type it.
@@ -719,7 +720,7 @@ Figures come from the marts built on the loaded data (15,500 orders; 12,402 deli
 |---|---|---|
 | `pip install` fails with an SSL error while downloading dbt | Unpinned `dbt-redshift` pulled a beta `dbt-core` that downloads from GitHub, blocked on some networks. | Use the pinned versions in `requirements.txt` (`dbt-core==1.11.17`, `dbt-redshift==1.11.2`). |
 | `dbt build` fails with "read operation timed out" after about 30 s | `connect_timeout` is used as a socket timeout. | `profiles.yml` sets it to `1800`. |
-| `FeatureNotSupported` when querying `information_schema` | It lives on the leader node, so some functions (`listagg`) are not allowed. | Fetch plain rows and group in Python (done in `describe_raw.py`). |
+| `FeatureNotSupported` when querying `information_schema` | It lives on the leader node, so some functions (`listagg`) are not allowed. | Fetch plain rows and group in Python (done in `scripts/describe_raw.py`). |
 | Redshift: syntax error near `raw` | `raw` is a reserved word. | The schema is named `raw_data`. |
 | Cannot connect to Redshift (timeout) | Your public IP changed. | Update `my_ip_cidr` in `terraform.tfvars` and `terraform apply`. |
 | Airflow `google_sheets` task: `FileNotFoundError: secrets/...json` | Relative path does not exist inside the container. | `docker-compose.yml` sets `GOOGLE_SA_FILE: /opt/airflow/secrets/google_service_account.json`. |
