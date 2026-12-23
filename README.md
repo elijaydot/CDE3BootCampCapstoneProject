@@ -12,6 +12,15 @@
 Capstone project for **Core Data Engineers (CDE) Bootcamp, Cohort 3**.
 Docker image: [`pranadot/cdebite-pipeline`](https://hub.docker.com/r/pranadot/cdebite-pipeline) on Docker Hub.
 
+### Documents for management
+
+| Document | What it is |
+|---|---|
+| [Management presentation (Google Slides)](https://docs.google.com/presentation/d/1EuTrjxDP0C3Ojm-_2Yzs7px934mbvltncZX-v69i7QQ/edit?usp=sharing) | 13-slide summary for leadership: what was built, four findings, six actions. An editable PowerPoint copy is in [`docs/presentation/`](docs/presentation/CDEBite_management_presentation.pptx). |
+| [Insights and recommendations (Google Doc)](https://docs.google.com/document/d/1B-XoaR1SKkM4bEh0Ub-_RdL5jr7aRbBBO4M19i5nVYs/edit?usp=sharing) | Detailed findings by area, six prioritised actions, and the assumptions behind them. A short version is in [section 15](#15-key-findings-for-management). |
+| [Business definitions used](#8-business-rules-and-assumptions) | The definitions of late delivery, peak hours, margin and more, chosen where the brief is open. |
+| [Interactive architecture blueprint](docs/architecture/cdebite_blueprint.html) | Clickable as-built diagram (download and open in a browser). |
+
 ---
 
 ## Table of contents
@@ -192,6 +201,10 @@ CDE3BootCampCapstoneProject/
 │   │   └── marts/               <- 7 business marts
 │   └── tests/                   <- 6 singular (custom SQL) tests
 │
+├── docs/
+│   ├── architecture/            <- architecture PNG and clickable blueprint (HTML)
+│   └── presentation/            <- management presentation (editable PowerPoint)
+│
 ├── infra/
 │   ├── bootstrap/               <- Terraform stack 1: the state bucket
 │   └── platform/                <- Terraform stack 2: lake, VPC, IAM, Redshift, budget
@@ -332,7 +345,7 @@ erDiagram
 
 ## 8. Business rules and assumptions
 
-The brief leaves some definitions open. These are the choices made here, stored as **dbt variables** in `dbt_project.yml` so they can be changed in one place and rebuilt.
+The brief leaves some definitions open. These are the choices made here, stored as **dbt variables** in `dbt_project.yml` so they can be changed in one place and rebuilt. The same definitions appear on slide 12 of the management presentation and in the insights document, so every deliverable uses one set of rules.
 
 | Topic | Rule used |
 |---|---|
@@ -344,6 +357,7 @@ The brief leaves some definitions open. These are the choices made here, stored 
 | **Courier cost per order** | The shift's base pay shared across the orders handled in that shift, plus any peak bonus. The shift is matched by courier and time overlap. |
 | **Commission rate** | Contracts are versioned over time (slowly changing, "SCD type 2"). The rate in force on the **order date** is used. |
 | **Failed payments** | An order can have several payment attempts. Only the successful one counts as revenue. |
+| **Entities** | 12 sources are ingested: 6 Supabase tables, 2 S3 Parquet entities and 4 Google Sheets. |
 | **Duplicates** | Duplicate GPS pings are removed in staging (832 removed: 80,073 → 79,241). |
 | **Personal data (PII)** | Names, emails and phone numbers are **not** carried into the core layer; only an email hash is kept. |
 
@@ -671,7 +685,7 @@ Empty the lake bucket first if Terraform complains it is not empty.
 
 ## 15. Key findings for management
 
-Figures come from the marts built on the loaded data (15,500 orders; 12,402 delivered).
+Figures come from the marts built on the loaded data (15,500 orders; 12,402 delivered). The full write-up, with evidence and assumptions, is in the [insights and recommendations document](https://docs.google.com/document/d/1B-XoaR1SKkM4bEh0Ub-_RdL5jr7aRbBBO4M19i5nVYs/edit?usp=sharing), and the story for leadership is in the [management presentation](https://docs.google.com/presentation/d/1EuTrjxDP0C3Ojm-_2Yzs7px934mbvltncZX-v69i7QQ/edit?usp=sharing).
 
 ### 15.1 Delivery performance
 
@@ -753,6 +767,7 @@ Figures come from the marts built on the loaded data (15,500 orders; 12,402 deli
 - Connect a **BI dashboard** (Metabase, QuickSight, Power BI) to the marts.
 - Add role-based access control in Redshift (analyst vs engineer roles).
 - Add dbt `source freshness` checks and data contracts.
+- Add a data-observability package such as **dbt Elementary** for anomaly detection and a test-results dashboard. It was left out on purpose: dbt tests, singular tests, the reconciliation mart and `dq_order_issues` already cover quality for this scope.
 
 ---
 
